@@ -31,14 +31,9 @@ build/
 
 ### VS Code ###
 .vscode/
-# Environment variables and secrets
+
+# Local database and machine-specific settings
+data/
 .env
-.env.*
-application-local.properties
-
-# Logs
 *.log
-
-# Operating system files
 .DS_Store
-Thumbs.db

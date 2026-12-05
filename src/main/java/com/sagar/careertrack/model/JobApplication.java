@@ -2,6 +2,8 @@
 package com.sagar.careertrack.model;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
 
 @Entity
@@ -12,28 +14,47 @@ public class JobApplication {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Version
+    private Long version;
+
+    @NotBlank
+    @Size(max = 120)
+    @Column(nullable = false, length = 120)
     private String jobTitle;
+
+    @NotBlank
+    @Size(max = 120)
+    @Column(nullable = false, length = 120)
     private String company;
+
+    @Size(max = 120)
+    @Column(length = 120)
     private String location;
+
+    @Size(max = 500)
+    @Column(length = 500)
     private String jobUrl;
 
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private ApplicationStatus status = ApplicationStatus.SAVED;
 
     private LocalDate appliedDate;
 
+    @Size(max = 2000)
     @Column(length = 2000)
     private String notes;
-
-    public JobApplication() {
-    }
 
     public Long getId() {
         return id;
     }
 
-    public void setId(Long id) {
-        this.id = id;
+    public Long getVersion() {
+        return version;
+    }
+
+    public void setVersion(Long version) {
+        this.version = version;
     }
 
     public String getJobTitle() {

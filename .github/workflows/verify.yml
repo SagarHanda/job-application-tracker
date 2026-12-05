@@ -1,0 +1,34 @@
+name: Verify CareerTrack
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  mysql-integration:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+          MYSQL_DATABASE: careertrack_ci
+          MYSQL_USER: ci_user
+          MYSQL_PASSWORD: ci_test_only
+        ports:
+          - 3306/tcp
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 --silent"
+          --health-interval=5s --health-timeout=5s --health-retries=24
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Run API integration tests against the disposable MySQL schema
+        env:
+          CAREERTRACK_TEST_JDBC_URL: jdbc:mysql://127.0.0.1:${{ job.services.mysql.ports[3306] }}/careertrack_ci?allowPublicKeyRetrieval=true&useSSL=false
+          CAREERTRACK_TEST_DB_USER: ci_user
+          CAREERTRACK_TEST_DB_PASSWORD: ci_test_only
+        run: bash mvnw --batch-mode --no-transfer-progress clean verify

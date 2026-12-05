@@ -1,4 +1,3 @@
-
 package com.sagar.careertrack.model;
 
 public enum ApplicationStatus {

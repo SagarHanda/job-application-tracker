@@ -1,138 +1,102 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CareerTrack | Job Application Tracker</title>
-    <link rel="stylesheet" href="styles.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f8f7f5">
+  <meta name="description" content="Track job applications, manage your interview pipeline and review your progress with CareerTrack.">
+  <title>Overview · CareerTrack</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" type="module"></script>
 </head>
 <body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="mast-inner">
+      <a class="brand" href="#overview" aria-label="CareerTrack overview"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>CareerTrack</a>
+      <nav aria-label="Main navigation">
+        <a href="#overview" data-route="overview"><i data-icon="overview"></i>Overview</a>
+        <a href="#applications" data-route="applications"><i data-icon="list"></i>Applications</a>
+        <a href="#board" data-route="board"><i data-icon="board"></i>Board</a>
+      </nav>
+      <span class="workspace"><i data-icon="case"></i><span id="workspace-name">Workspace</span></span>
+    </div>
+  </header>
 
-    <header class="header">
-        <div class="brand">
-            <h1>CareerTrack</h1>
-            <p>Your personal job search dashboard</p>
+  <main id="main" tabindex="-1">
+    <div class="intro">
+      <div><p class="today" id="today"></p><h1 id="page-title">Application overview</h1></div>
+      <button class="primary" data-action="new"><i data-icon="plus"></i>Add application</button>
+    </div>
+    <div id="demo-notice" class="demo-note" hidden>Sample applications · Changes last until the demo restarts.</div>
+    <section id="load-error" class="notice" hidden aria-live="polite"><span id="load-message"></span><button class="secondary" data-action="retry">Try again</button></section>
+    <div id="loading" class="loading" role="status">Loading your workspace…</div>
+    <div id="overview" hidden>
+      <div class="insights">
+        <section class="snapshot">
+          <div class="snapshot-grid" aria-hidden="true"></div>
+          <div class="stair-art" id="stair-art" aria-hidden="true"></div>
+          <h2>Pipeline snapshot</h2>
+          <div class="total"><strong id="total">0</strong><span>tracked applications</span></div>
+          <div class="distribution" id="distribution" aria-hidden="true"></div>
+          <div class="legend" id="legend" aria-label="Filter applications by stage"></div>
+        </section>
+        <section class="activity panel">
+          <div class="card-head"><h2>Application activity</h2>
+            <select aria-label="Activity range" id="period" class="compact-select"><option value="week">6 weeks</option><option value="month">6 months</option></select>
+          </div>
+          <div class="activity-summary"><strong id="activity-total">0</strong><span>submitted in this period</span></div>
+          <ol class="chart" id="chart" aria-label="Application counts by period"></ol>
+        </section>
+      </div>
+      <section class="panel table-panel" aria-labelledby="recent-heading">
+        <div class="panel-heading"><h2 id="recent-heading">Recent applications</h2><a href="#applications" class="text-link">View all</a></div>
+        <div id="recent-table"></div>
+      </section>
+    </div>
+
+    <section id="applications" class="panel table-panel" aria-label="Application directory" hidden>
+      <div class="directory-tools">
+        <label class="search"><i data-icon="search"></i><input type="search" id="search" placeholder="Search roles or companies" aria-label="Search roles or companies"></label>
+        <select id="stage-filter" aria-label="Filter by stage"></select>
+        <select id="sort" aria-label="Sort applications"><option value="recent">Newest added</option><option value="oldest">Oldest added</option><option value="company">Company A–Z</option><option value="date">Date applied</option></select>
+      </div>
+      <p id="result-count" class="result-count" aria-live="polite"></p>
+      <div id="all-table"></div>
+    </section>
+
+    <section id="board" aria-label="Application board" hidden>
+      <p class="board-hint"><i data-icon="grip"></i>Drag a card or use its stage menu to move it.</p>
+      <div id="lanes" class="lanes"></div>
+    </section>
+  </main>
+
+  <dialog id="editor" class="drawer" aria-labelledby="editor-title">
+    <div class="drawer-inner">
+      <div class="drawer-head"><h2 id="editor-title">Add application</h2><button class="icon-btn" type="button" data-action="close" aria-label="Close editor"><i data-icon="close"></i></button></div>
+      <form id="job-form">
+        <div class="form-body">
+          <div class="field"><label for="jobTitle">Job title <span>*</span></label><input id="jobTitle" name="jobTitle" placeholder="e.g. Java Backend Developer" maxlength="120" required autofocus></div>
+          <div class="field"><label for="company">Company <span>*</span></label><input name="company" id="company" placeholder="Company name" maxlength="120" required></div>
+          <div class="form-row">
+            <div class="field"><label for="status">Stage</label><select id="status" name="status"></select></div>
+            <div class="field"><label for="appliedDate">Date applied</label><input id="appliedDate" name="appliedDate" type="date"></div>
+          </div>
+          <div class="field"><label for="location">Location</label><input name="location" id="location" placeholder="City or remote" maxlength="120"></div>
+          <div class="field"><div class="field-heading"><label for="jobUrl">Job listing URL</label><a id="visit-listing" class="text-link" target="_blank" rel="noopener noreferrer" hidden>Open listing</a></div><input type="url" name="jobUrl" id="jobUrl" placeholder="https://" maxlength="500"></div>
+          <div class="field"><label for="notes">Notes</label><textarea name="notes" id="notes" placeholder="Contacts, next steps or interview prep…" rows="4" maxlength="2000"></textarea></div>
+          <div id="form-error" class="form-error" role="alert" hidden></div>
         </div>
-    </header>
-
-    <main class="container">
-
-        <section class="welcome">
-            <div>
-                <h2>Welcome to CareerTrack 👋</h2>
-                <p>Track your applications. Stay organized. Get hired.</p>
-            </div>
-            <button id="addJobBtn" class="primary-btn">+ Add Application</button>
-        </section>
-
-        <section class="dashboard">
-            <div class="stat-card">
-                <h3>Total Applications</h3>
-                <p id="totalCount">0</p>
-            </div>
-
-            <div class="stat-card">
-                <h3>Applied</h3>
-                <p id="appliedCount">0</p>
-            </div>
-
-            <div class="stat-card">
-                <h3>Interviews</h3>
-                <p id="interviewCount">0</p>
-            </div>
-
-            <div class="stat-card">
-                <h3>Offers</h3>
-                <p id="offerCount">0</p>
-            </div>
-        </section>
-
-        <section class="applications-section">
-            <div class="section-heading">
-                <h2>My Applications</h2>
-                <input
-                    type="text"
-                    id="searchInput"
-                    placeholder="Search company or job title..."
-                >
-            </div>
-
-            <div class="filters">
-                <select id="statusFilter">
-                    <option value="">All Statuses</option>
-                    <option value="SAVED">Saved</option>
-                    <option value="APPLIED">Applied</option>
-                    <option value="ASSESSMENT">Assessment</option>
-                    <option value="INTERVIEW">Interview</option>
-                    <option value="OFFER">Offer</option>
-                    <option value="REJECTED">Rejected</option>
-                </select>
-            </div>
-
-            <div class="table-wrapper">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Job Title</th>
-                            <th>Company</th>
-                            <th>Location</th>
-                            <th>Status</th>
-                            <th>Applied Date</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody id="applicationTable">
-                        <tr>
-                            <td colspan="6">Loading applications...</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </section>
-
-        <section id="formSection" class="form-section">
-            <h2 id="formTitle">Add New Application</h2>
-
-            <form id="applicationForm">
-                <input type="hidden" id="applicationId">
-
-                <div class="form-grid">
-                    <input type="text" id="jobTitle" placeholder="Job Title" required>
-
-                    <input type="text" id="company" placeholder="Company Name" required>
-
-                    <input type="text" id="location" placeholder="Location">
-
-                    <input type="url" id="jobUrl" placeholder="Job URL">
-
-                    <select id="status" required>
-                        <option value="SAVED">Saved</option>
-                        <option value="APPLIED">Applied</option>
-                        <option value="ASSESSMENT">Assessment</option>
-                        <option value="INTERVIEW">Interview</option>
-                        <option value="OFFER">Offer</option>
-                        <option value="REJECTED">Rejected</option>
-                    </select>
-
-                    <input type="date" id="appliedDate">
-                </div>
-
-                <textarea id="notes" placeholder="Additional notes..."></textarea>
-
-                <div class="form-actions">
-                    <button type="submit" class="primary-btn">Save Application</button>
-                    <button type="button" id="cancelBtn" class="secondary-btn">Cancel</button>
-                </div>
-            </form>
-        </section>
-
-    </main>
-
-    <footer>
-        <p>CareerTrack © 2026 | Built with Java Spring Boot</p>
-    </footer>
-
-    <script src="app.js"></script>
+        <div class="drawer-foot"><button type="button" class="danger-text" data-action="confirm-delete" hidden>Delete</button><div class="foot-actions"><button type="button" class="secondary" data-action="close">Cancel</button><button class="primary" type="submit">Save application</button></div></div>
+      </form>
+    </div>
+  </dialog>
+  <dialog id="confirm" class="confirm" aria-labelledby="confirm-title">
+    <h2 id="confirm-title">Delete application?</h2><p id="confirm-description"></p>
+    <div class="foot-actions"><button class="secondary" data-action="cancel-delete" autofocus>Keep application</button><button class="danger" data-action="delete">Delete application</button></div>
+  </dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <noscript>Enable JavaScript to use the CareerTrack workspace.</noscript>
 </body>
 </html>
