@@ -1,147 +1,260 @@
-# CareerTrack
 
-CareerTrack is a personal job application tracker built with Java 21, Spring Boot 4.0.9 and MySQL. Track each role from a saved listing to an offer, move applications between stages, and see how often you apply. Spring Boot serves the HTML, CSS and JavaScript and the REST API from the same address.
+# CareerTrack — Full-Stack Job Application Tracker
 
-## Run the interview demo
+![Java](https://img.shields.io/badge/Java-21-orange)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.0.9-green)
+![MySQL](https://img.shields.io/badge/MySQL-8.0-blue)
+![JavaScript](https://img.shields.io/badge/JavaScript-ES6-yellow)
+![Build](https://github.com/SagarHanda/job-application-tracker/actions/workflows/verify.yml/badge.svg)
 
-**Downloaded the full project ZIP on Windows?** Extract it, open the `careertrack` folder and double-click `Start-Demo.cmd`. With Java 21 installed, this starts the bundled JAR. After startup, open [http://localhost:8080](http://localhost:8080). The release ZIP includes this JAR under `target/`, which Git ignores. Use Maven when you want to run source edits.
+## Overview
 
-**Running from source** 
+CareerTrack is a modern full-stack web application designed
+to simplify job application management.
 
-Install a Java 21 JDK. In VS Code, open the project folder containing `pom.xml`. In its terminal, run the command for your system. The Maven wrapper downloads Maven and the project dependencies on the first build.
+It allows users to organize job opportunities, track recruitment
+stages, visualize application activity and manage their job
+search through an interactive dashboard.
 
-**Windows PowerShell or Command Prompt**
+The application follows a layered backend architecture using
+Spring Boot, REST APIs, Spring Data JPA and MySQL.
 
-```powershell
+## Key Features
+
+- Interactive dashboard with application analytics.
+- Drag-and-drop application management board.
+- Complete CRUD functionality.
+- Real-time dashboard updates after application changes.
+- Search, filtering and sorting.
+- Weekly and monthly application activity charts.
+- Optimistic locking for concurrent updates.
+- Centralized exception handling and input validation.
+- Persistent MySQL and H2 database support.
+- Automated integration testing.
+- GitHub Actions continuous integration.
+- Responsive user interface.
+
+## Application Pipeline
+
+Saved → Applied → Assessment → Interview → Offer
+
+Applications can also be moved to the Rejected stage.
+
+## Technology Stack
+
+| Layer | Technology |
+|---|---|
+| Programming Language | Java 21 |
+| Backend | Spring Boot 4.0.9 |
+| Frontend | HTML5, CSS3, JavaScript |
+| Database | MySQL, H2 |
+| ORM | Hibernate, Spring Data JPA |
+| API | RESTful Web Services |
+| Build Tool | Maven |
+| Testing | Spring Boot Integration Tests |
+| CI | GitHub Actions |
+| Version Control | Git and GitHub |
+
+## System Architecture
+
+```mermaid
+flowchart TD
+    A[Frontend - HTML CSS JavaScript]
+    B[REST Controller]
+    C[Service Layer]
+    D[Repository Layer]
+    E[(MySQL / H2 Database)]
+
+    A <--> B
+    B <--> C
+    C <--> D
+    D <--> E
+```
+
+The application follows a layered architecture to maintain
+separation of concerns, readability and maintainability.
+
+- Controller: Handles HTTP requests and responses.
+- Service: Implements business logic and transactions.
+- Repository: Manages database operations.
+- Model: Defines application entities and status values.
+- Frontend: Handles user interactions and dashboard rendering.
+
+## REST API Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/applications` | Retrieve applications |
+| GET | `/api/applications/{id}` | Retrieve an application |
+| POST | `/api/applications` | Create an application |
+| PUT | `/api/applications/{id}` | Update an application |
+| PATCH | `/api/applications/{id}/status` | Update application status |
+| DELETE | `/api/applications/{id}` | Delete an application |
+| GET | `/api/workspace` | Retrieve workspace mode |
+
+Search and status filters can be combined.
+
+Example:
+
+`GET /api/applications?search=java&status=INTERVIEW`
+
+For updates and deletions, the frontend supplies the latest
+record version to detect conflicting changes.
+
+## Database Design
+
+The `job_applications` table stores:
+
+| Field | Description |
+|---|---|
+| id | Primary key |
+| job_title | Job position |
+| company | Company name |
+| location | Job location |
+| job_url | Job listing URL |
+| status | Current application stage |
+| applied_date | Application date |
+| notes | Additional information |
+| version | Optimistic locking version |
+
+## Getting Started
+
+### Prerequisites
+
+- Java 21 JDK
+- Git
+- MySQL 8 (for MySQL mode)
+- VS Code or IntelliJ IDEA
+
+### Clone the Repository
+
+```bash
+git clone https://github.com/SagarHanda/job-application-tracker.git
+cd job-application-tracker
+```
+
+### Run Demo Mode
+
+No MySQL setup is required for demo mode.
+
+Windows:
+
+```cmd
 .\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=demo"
 ```
 
-**macOS or Linux**
+Linux or macOS:
 
 ```bash
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=demo
 ```
 
-Open [http://localhost:8080](http://localhost:8080) after the terminal prints `Started CareertrackApplication`. Keep the terminal open while using the app. Press Ctrl+C to stop it.
+Open:
 
-The demo starts with 12 fictional applications across six stages. Move one of the cards to **Interview**, then open **Overview** and select **Interview** in the pipeline snapshot to see the filtered list. Demo changes last until the server restarts.
+http://localhost:8080
 
-## Track your own applications
+Demo mode includes 12 fictional job applications and uses
+an in-memory H2 database.
 
-| Mode | How to select it | Storage |
-| --- | --- | --- |
-| Personal | Run `.\mvnw.cmd spring-boot:run` on Windows or `./mvnw spring-boot:run` on macOS/Linux | H2 database in the project's `data/` folder. Starts empty and persists across restarts. |
-| MySQL | Run with the `mysql` profile and credentials below | Your `job_tracker.job_applications` table. |
-| Demo | Run with the `demo` profile | In-memory H2, preloaded each time with example applications. |
+### Database Modes
 
-Select one profile per run. The app is designed for one user and listens on the loopback interface by default. There is no sign-in or account separation.
+| Mode | Database | Persistence |
+|---|---|---|
+| Personal | File-based H2 | Persistent |
+| MySQL | MySQL | Persistent |
+| Demo | In-memory H2 | Temporary |
 
-### Connect MySQL on Windows
+### Run with MySQL
 
-Start your MySQL service and open MySQL Workbench or the MySQL client. Run this once if you need to create the database.
+Create the database:
 
 ```sql
-CREATE DATABASE IF NOT EXISTS job_tracker CHARACTER SET utf8mb4;
+CREATE DATABASE IF NOT EXISTS job_tracker
+CHARACTER SET utf8mb4;
 ```
 
-Use a MySQL account with permission to create and update tables in this schema. CareerTrack uses the existing table and column names and adds a numeric `version` column for edit conflict detection. Back up a populated database before its first schema update.
+Set database credentials using environment variables.
 
-In the **VS Code PowerShell terminal**, use your local MySQL username. The password prompt keeps the value out of the command history.
+Windows PowerShell:
 
 ```powershell
 $env:DB_USERNAME = "root"
-$credential = Get-Credential -UserName $env:DB_USERNAME -Message "Enter your local MySQL password"
+$credential = Get-Credential -UserName $env:DB_USERNAME -Message "MySQL credentials"
 $env:DB_PASSWORD = $credential.GetNetworkCredential().Password
+
 .\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=mysql"
 ```
 
-The default JDBC address is `jdbc:mysql://localhost:3306/job_tracker?serverTimezone=UTC`. Set the optional `DB_URL` environment variable to use a different host, port or database. Close the terminal after use to clear its session variables.
+Database credentials are not hardcoded in the source code.
 
-## Using the workspace
+Back up existing databases before applying schema updates.
 
-- **Overview** shows the number of applications at each stage. Select a stage to open the matching list. The activity chart groups the entered application dates by calendar week or month. The weekly view starts on Monday. Saved roles with no date contribute to the pipeline total only.
-- **Applications** searches job titles and companies. Combine a search with a stage filter, or sort by date applied, company or order added. Filters are reflected in the page URL.
-- **Board** groups applications into Saved, Applied, Assessment, Interview, Offer and Rejected. Drag a card on desktop or use its stage menu with a keyboard or touch device. A stage change preserves the entered application date and notes.
-- **Editor** opens from a role or the edit button. Only job title and company are required. Add an application date, location, job listing URL and notes as needed. Deletion requires confirmation.
+## Testing
 
-## How the code fits together
+Run the automated test suite:
 
-| Path under `src/main/` | Responsibility |
-| --- | --- |
-| `resources/static/index.html` and `styles.css` | Responsive workspace, native dialogs and dashboard styling |
-| `resources/static/app.js` | Navigation, forms, board interactions and API requests |
-| `resources/static/workspace.js` | Table rows, stage counts, activity buckets and board rendering |
-| `java/com/sagar/careertrack/web/` | REST endpoints, input validation and HTTP errors |
-| `java/com/sagar/careertrack/service/` | Application writes, transactional stage changes and stale edit checks |
-| `java/com/sagar/careertrack/repository/` and `model/` | Spring Data query, JPA entity and stage enum |
-| `java/com/sagar/careertrack/config/DemoData.java` | Example applications for the demo profile |
-
-When you move a card, the browser sends its new stage and the version it last read. The service updates the record inside a transaction. JPA checks its version at write time. The API returns the saved row and the browser recalculates the dashboard. A stale edit returns HTTP 409 and lets the user reload the latest record.
-
-## REST API
-
-| Method | Endpoint | Result |
-| --- | --- | --- |
-| GET | `/api/applications?search=java&status=INTERVIEW` | List matching rows, newest ID first. Both filters are optional. |
-| GET | `/api/applications/{id}` | Get one application |
-| POST | `/api/applications` | Create an application and return HTTP 201 |
-| PUT | `/api/applications/{id}` | Replace the editable fields |
-| PATCH | `/api/applications/{id}/status` | Change only the stage |
-| DELETE | `/api/applications/{id}?version=2` | Delete and return HTTP 204 |
-| GET | `/api/workspace` | Read the current workspace mode |
-
-Example request body for a new application:
-
-```json
-{
-  "jobTitle": "Java Backend Developer",
-  "company": "Example Technologies",
-  "location": "Bengaluru",
-  "status": "APPLIED",
-  "appliedDate": "2026-11-30",
-  "notes": "Prepare a short walkthrough of the REST API."
-}
-```
-
-For a stage change, send `{"status":"INTERVIEW","version":0}` using the version from the last read. The UI includes the version for edits, moves and deletes. Older API clients can omit it.
-
-## Test and package
-
-```powershell
+```cmd
 .\mvnw.cmd clean verify
-java -jar target/careertrack.jar --spring.profiles.active=demo
 ```
 
-On Linux or macOS, replace `.\mvnw.cmd` with `./mvnw`. Integration tests start the web server on a random port and use an isolated in-memory database. They exercise CRUD, stage transitions, combined search, validation, stale edits and static assets. The executable JAR bundles the web interface, server and database drivers. The included GitHub Actions workflow also runs the integration suite against a disposable MySQL 8 service on pushes and pull requests. Its test credentials belong only to that job.
+Integration tests cover:
 
-## Upload this version to GitHub
+- CRUD operations
+- Application stage transitions
+- Combined search and filtering
+- Input validation
+- Stale update detection
+- Static frontend resources
 
-For an existing CareerTrack repository, make a fresh clone in a separate folder and start a branch. Replace the clone's `src` folder with the extracted project's `src` folder, then copy the README, POM, Start-Demo.cmd, Maven wrapper, .github workflow folder and dotfiles into the clone root alongside `.git`. This avoids leaving an older controller or stylesheet alongside its replacement.
+GitHub Actions provides automated build and integration
+verification, including testing against MySQL.
 
-```bash
-git clone https://github.com/SagarHanda/job-application-tracker.git
-cd job-application-tracker
-git switch -c full-stack-dashboard
-```
+## Technical Highlights
 
-After copying the project files, run the tests from this clone. Review the staged file list before pushing.
+### Optimistic Locking
 
-```bash
-git add .
-git diff --cached --stat
-git commit -m "Build CareerTrack dashboard and application pipeline"
-git push -u origin full-stack-dashboard
-```
+JPA's `@Version` annotation detects conflicting updates.
+Stale changes return HTTP 409 Conflict, allowing the user
+to reload the latest application data.
 
-Open a pull request from `full-stack-dashboard` to `main` and merge when ready. The project ignores `target/`, `data/`, IDE settings and local `.env` files. GitHub hosts the source code. Running the application requires a Java process.
+### Transaction Management
 
-## Troubleshooting
+Application stage changes are performed within transactions
+to maintain database consistency.
 
-| Symptom | Action |
-| --- | --- |
-| Maven reports the wrong Java version | Run `java -version` and `.\mvnw.cmd -v`. Set `JAVA_HOME` to your Java 21 JDK. |
-| Port 8080 is occupied | In PowerShell set `$env:PORT = "8081"`, restart the app and open `http://localhost:8081`. |
-| MySQL connection fails | Confirm the service is running, the schema exists and the same credentials work in the MySQL client. Read the first JDBC connection error in the terminal. |
-| The interface loads but cannot reach the API | Open the address served by Spring Boot. A file preview or VS Code Live Server serves only static files. |
+### Environment-Based Configuration
 
-DM Sans is bundled locally under the SIL Open Font License. See [the font license](src/main/resources/static/fonts/OFL.txt).
+Spring profiles provide separate configurations for personal,
+demo and MySQL environments.
+
+### Error Handling
+
+Centralized API error handling provides structured HTTP
+responses for invalid requests and conflicting updates.
+
+## Current Scope
+
+CareerTrack is currently designed as a single-user application
+running locally. Authentication and account separation are
+not yet implemented.
+
+## Future Enhancements
+
+- Spring Security authentication.
+- User registration and account separation.
+- Email reminders for interviews.
+- Resume-to-job matching.
+- Docker containerization.
+- Cloud deployment.
+
+## Author
+
+**Sagar Handa**
+
+Aspiring Java Backend and Software Developer
+
+GitHub: https://github.com/SagarHanda
+
+---
+
+Built using Java, Spring Boot and modern web technologies.
