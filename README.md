@@ -44,16 +44,13 @@ Applications can also be moved to the Rejected stage.
 ## Application Screenshots
 
 ### Interactive Dashboard
-
-![Dashboard](./screenshots/dashboard.png)
+![Dashboard](screenshots/dashboard.png)
 
 ### Application Pipeline Board
-
-![Board](./screenshots/board.png)
+![Board](screenshots/board.png)
 
 ### Application Management
-
-![Applications](./screenshots/applications.png)
+![Applications](screenshots/applications.png)
 
 ## Technology Stack
 
